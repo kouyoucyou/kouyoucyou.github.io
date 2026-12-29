@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>光葉町自治会 自治会管理</title>
+<style>
+  body { margin: 0; font-family: "Noto Sans JP", "Hiragino Sans", sans-serif; background: #f2f4f9; color: #0f172a; }
+  main { max-width: 420px; margin: 28vh auto 0; padding: 0 24px; text-align: center; font-size: 17px; line-height: 1.8; }
+  button { font: inherit; font-weight: 700; color: #fff; background: #0b5cff; border: 0; border-radius: 10px; padding: 10px 28px; margin-top: 12px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">自治会管理アプリを開いています…</p>
+  <button id="again" type="button" hidden>もう一度開く</button>
+</main>
+<noscript><p style="text-align:center">JavaScriptを使えるようにしてから、開き直してください。</p></noscript>
+<script>
+  // 自治会管理アプリ(Google Apps Script)の入口。
+  // スマホに複数のGoogleアカウントが入っていると、script.google.com のリンクは「ページが見つかりません」になることがある。
+  // そこで、Googleのログイン(Cookie)を付けずに画面を読み込み、このページの中に表示する。ログインは、アプリの確認コードで行う。
+  (function () {
+    var EXEC = 'https://script.google.com/macros/s/AKfycbwQj29_GYY8aAYq5D-FMkRzRqSylbpKD-38ZPzGoxLzjnkO--bvJGrpoS69kv021wFdKA/exec';
+    var msg = document.getElementById('msg'), again = document.getElementById('again');
+    var q = new URLSearchParams(location.search), url = EXEC + '?view=app';
+    // アプリに渡すのは、画面の名前と世帯の番号だけ
+    var page = (q.get('page') || '').replace(/[^a-z0-9-]/g, ''), uuid = (q.get('uuid') || '').replace(/[^0-9a-fA-F-]/g, '');
+    if (page) url += '&page=' + page;
+    if (uuid) url += '&uuid=' + uuid;
+    again.onclick = function () { location.reload(); };
+    window.KOUYOU_EXEC = EXEC;
+    fetch(url, { credentials: 'omit', cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (html) {
+      if (html.indexOf('KOUYOU_EXEC') === -1) throw new Error('unexpected');
+      document.open();
+      document.write(html);
+      document.close();
+    }).catch(function () {
+      msg.textContent = 'アプリを開けませんでした。電波の良いところで、もう一度開いてください。';
+      again.hidden = false;
+    });
+  })();
+</script>
+</body>
+</html>
