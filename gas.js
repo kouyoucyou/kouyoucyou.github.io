@@ -1,4 +1,4 @@
-// 会計(kaikei)・自治会館(kaikan)のページの入口。index.html と同じく、Googleのログイン(Cookie)を付けずに画面を読み込んで表示する。
+// 会計(kaikei)・自治会館(kaikan)・名簿(meibo)のページの入口。index.html と同じく、Googleのログイン(Cookie)を付けずに画面を読み込んで表示する。
 // 画面からの呼び出し(google.script.run)は、ここで同じ形に作り直し、doPost に送る。
 // リンクの中身(#? の後ろ)はブラウザの中だけで使い、このサイトのサーバーには送られない。
 (function () {
