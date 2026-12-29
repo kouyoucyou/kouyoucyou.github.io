@@ -31,18 +31,28 @@
     var page = (q.get('page') || '').replace(/[^a-z0-9-]/g, ''), uuid = (q.get('uuid') || '').replace(/[^0-9a-fA-F-]/g, '');
     if (page) url += '&page=' + page;
     if (uuid) url += '&uuid=' + uuid;
+    // だれでも見られる班割り地図(?view=map)
+    var map = q.get('view') === 'map';
+    if (map) {
+      url = EXEC + '?view=map&raw=1';
+      if (/^\d{4}$/.test(q.get('year') || '')) url += '&year=' + q.get('year');
+      if (q.get('print')) url += '&print=1';
+      document.title = '班割り地図 - 光葉町自治会';
+      msg.textContent = '班割り地図を開いています…';
+    }
     again.onclick = function () { location.reload(); };
     window.KOUYOU_EXEC = EXEC;
     fetch(url, { credentials: 'omit', cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.text();
     }).then(function (html) {
-      if (html.indexOf('KOUYOU_EXEC') === -1) throw new Error('unexpected');
+      if (html.indexOf(map ? 'leaflet' : 'KOUYOU_EXEC') === -1) throw new Error('unexpected');
       document.open();
       document.write(html);
       document.close();
+      if (map && !document.title) document.title = '班割り地図 - 光葉町自治会';
     }).catch(function () {
-      msg.textContent = 'アプリを開けませんでした。電波の良いところで、もう一度開いてください。';
+      msg.textContent = (map ? '地図' : 'アプリ') + 'を開けませんでした。電波の良いところで、もう一度開いてください。';
       again.hidden = false;
     });
   })();
