@@ -37,6 +37,7 @@
   history.replaceState({ s: null }, '');
 
   var q = query();
+  if (me.dataset.view) q.set('view', me.dataset.view);
   q.set('raw', '1');
   fetch(EXEC + '?' + q, { credentials: 'omit', cache: 'no-store' }).then(function (r) {
     if (!r.ok) throw new Error(r.status);

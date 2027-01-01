@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>光葉町自治会 新班長のLINE</title>
+<style>
+  body { margin: 0; font-family: "Noto Sans JP", "Hiragino Sans", sans-serif; background: #f2f4f9; color: #0f172a; font-size: 17px; line-height: 1.8; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+  h1 { font-size: 23px; margin: 0 0 12px; line-height: 1.5; } p { margin: 0 0 12px; }
+  .who { font-size: 22px; font-weight: 700; margin: 4px 0 16px; overflow-wrap: anywhere; }
+  .btn { display: block; box-sizing: border-box; width: 100%; font: inherit; font-size: 18px; font-weight: 700; text-align: center; color: #fff; background: #06853d; border: 0; border-radius: 12px; padding: 14px; }
+  .note { color: #475467; font-size: 15px; margin: 14px 0 0; } .ng { color: #b42318; font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="app"><div class="card"><p style="margin:0">開いています…</p></div></main>
+<noscript><p style="text-align:center">JavaScriptを使えるようにしてから、開き直してください。</p></noscript>
+<script>
+// 新班長の本人が、自分のLINEを班とつなぐページ。LINEの許可の画面から、このページに戻ってくる(?code=&state=)
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwQj29_GYY8aAYq5D-FMkRzRqSylbpKD-38ZPzGoxLzjnkO--bvJGrpoS69kv021wFdKA/exec';
+  var app = document.getElementById('app'), q = new URLSearchParams(location.search), key = new URLSearchParams(location.hash.slice(1)).get('k');
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function show(h) { app.innerHTML = '<div class="card">' + h + '</div>'; window.scrollTo(0, 0); }
+  function call(name, args) {
+    return fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify({ call: name, args: args }) }).then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('通信が途切れました。届いた案内のリンクを、もう一度押してください。'); })
+      .then(function (d) { if (!d.ok) throw new Error(d.error); return d.result; });
+  }
+  function fail(e) { show('<h1>つなげませんでした</h1><p class="ng">' + esc(e.message) + '</p>'); }
+  var next = '<p style="margin:0">班長グループの招待が届いたら、「参加」を押してください。</p>';
+
+  if (q.get('code')) {
+    history.replaceState(null, '', location.pathname);
+    call('finishHanchoLine', [q.get('code'), q.get('state')]).then(function (r) {
+      show('<h1>✓ つながりました</h1><p class="who">' + esc(r.han) + '班の新班長<br>LINEの名前：' + esc(r.lineName) + '</p>' + next);
+    }).catch(fail);
+  } else if (q.get('error')) {
+    history.replaceState(null, '', location.pathname);
+    show('<h1>まだ、つながっていません</h1><p style="margin:0">つなぐときは、届いた案内のリンクをもう一度押して、「許可する」を選んでください。</p>');
+  } else if (!key) {
+    show('<h1>新班長のLINE</h1><p style="margin:0">届いた案内のリンクから開いてください。</p>');
+  } else {
+    call('startHanchoLine', [key]).then(function (r) {
+      if (r.linked) return show('<h1>✓ もう、つながっています</h1><p>' + esc(r.han) + '班の新班長のLINEは、つながっています。</p>' + next);
+      show('<h1>新班長の本人ですか？</h1><p class="who">' + esc(r.han) + '班　' + esc(r.name) + ' さん</p><button class="btn" id="go" type="button">はい、LINEとつなぐ</button>' +
+        '<p class="note">次の画面で「許可する」を選んでください。自治会に届くのは、LINEの名前と、LINEが決めた番号だけです。トークや友だちは見えません。</p><p class="note">本人でないときは、押さずに閉じてください。</p>');
+      document.getElementById('go').onclick = function () { this.disabled = true; this.textContent = 'LINEを開いています…'; location.href = r.url; };
+    }).catch(fail);
+  }
+  window.addEventListener('hashchange', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>
